@@ -377,3 +377,129 @@ This observation supports the importance of conjunction-risk analysis in crowded
 Develop the anomaly detection pipeline using engineered orbital features.
 
 The first model will use Isolation Forest to identify satellites with unusual orbital characteristics and potential maneuver behavior.
+
+## May 31, 2026 — Session 6
+
+### Work Completed
+
+* Created the anomaly detection script: `src/models/anomaly_detection.py`
+* Loaded the latest engineered feature dataset from `data/processed/`
+* Selected physics-informed orbital features for anomaly detection
+* Applied an unsupervised Isolation Forest model
+* Added anomaly scores, anomaly flags, percentile ranking, severity labels, and reason codes
+* Printed the top 15 most anomalous satellite records
+* Saved anomaly results to `data/processed/`
+
+### Model Used
+
+Isolation Forest was selected as the first anomaly detection model.
+
+This model is appropriate for the current stage because the dataset has:
+
+* no maneuver labels
+* one engineered orbital snapshot
+* tabular numeric orbital features
+* no long-term drift history yet
+
+### Features Used
+
+The model used the following features:
+
+* `MEAN_MOTION`
+* `ECCENTRICITY`
+* `INCLINATION`
+* `BSTAR`
+* `ORBITAL_PERIOD_MIN`
+* `ALTITUDE_KM`
+* `PERIGEE_KM`
+* `APOGEE_KM`
+* `EPOCH_AGE_HOURS`
+
+### Concept Applied: Unsupervised Anomaly Detection
+
+Unsupervised anomaly detection is used when there are no labeled examples of normal and abnormal behavior.
+
+Instead of learning from known maneuver labels, the model identifies objects with unusual combinations of orbital features.
+
+This makes the model a baseline anomaly detector rather than a confirmed maneuver classifier.
+
+### Why This Matters
+
+The anomaly detection stage begins the transition from descriptive analytics to decision-support analytics.
+
+At this stage, the model does not prove that a satellite maneuver occurred. Instead, it identifies orbital outliers that may deserve further investigation.
+
+This is an important distinction because unusual orbital features can come from:
+
+* high eccentricity
+* unusual altitude
+* high drag values
+* stale orbital epochs
+* uncommon orbit types
+
+### Results
+
+The model processed:
+
+```text
+15,507 satellite records
+```
+
+Anomalies detected:
+
+```text
+311 / 15,507
+```
+
+Anomaly rate:
+
+```text
+2.01%
+```
+
+This matches the configured `contamination=0.02` setting.
+
+### Top Anomaly Pattern Observed
+
+The most anomalous objects were mainly satellites with high eccentricity, high altitude, stale epoch values, or unusual orbit geometry.
+
+Examples from the top anomaly list included:
+
+* `IMAGE`
+* `PROBA-3 OSC`
+* `THEMIS D`
+* `ASBM-2`
+* `CLUSTER II-FM8 (TANGO)`
+
+### Output Generated
+
+```text
+data/processed/anomalies_active_20260531_155507.csv
+```
+
+This output is ignored by Git because it is a generated pipeline artifact and can be recreated by rerunning the model script.
+
+### Files Changed
+
+* `src/models/anomaly_detection.py`
+
+### Interpretation
+
+The first anomaly detection model identifies physics-based orbital outliers, not confirmed maneuvers.
+
+The result is useful as a candidate review system. Future improvements will require multiple time snapshots so that drift-based features can detect actual orbital changes over time.
+
+### Next Step
+
+Build the next stage of the pipeline: risk scoring.
+
+The risk scoring stage should combine:
+
+* anomaly flag
+* orbit band
+* orbital density
+* altitude
+* eccentricity
+* epoch age
+
+to create a simplified conjunction-risk proxy score.
