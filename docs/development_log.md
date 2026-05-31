@@ -503,3 +503,107 @@ The risk scoring stage should combine:
 * epoch age
 
 to create a simplified conjunction-risk proxy score.
+
+## May 31, 2026 — Session 7
+
+### Work Completed
+
+* Created the risk scoring script: `src/risk/conjunction_risk_score.py`
+* Loaded anomaly detection results from the previous pipeline stage
+* Designed a weighted conjunction-risk proxy scoring framework
+* Computed risk component scores for each satellite
+* Generated overall conjunction risk scores
+* Assigned risk tiers to all satellites
+* Ranked satellites by estimated conjunction risk
+* Saved risk scoring results to `data/processed/`
+
+### Risk Components
+
+The conjunction risk score combines multiple factors:
+
+| Component            | Purpose                                                                |
+| -------------------- | ---------------------------------------------------------------------- |
+| Orbit Crowding       | Measures how crowded the satellite's orbit band is                     |
+| Eccentricity Risk    | Higher eccentricity sweeps through larger altitude ranges              |
+| Low Perigee Risk     | Lower perigee often corresponds to denser orbital environments         |
+| Epoch Uncertainty    | Older orbital records increase positional uncertainty                  |
+| Anomaly Contribution | Satellites flagged by anomaly detection receive additional risk weight |
+
+### Concept Applied: Risk Scoring
+
+A risk score is a decision-support metric that combines several contributing factors into a single interpretable value.
+
+The purpose is not to predict collisions directly, but to rank satellites according to conditions associated with increased conjunction risk.
+
+### Why This Matters
+
+Raw anomaly scores are difficult to interpret on their own.
+
+Risk scoring transforms multiple orbital characteristics into a single ranking system that can be used to prioritize satellites for review.
+
+This approach is commonly used in operational analytics systems where limited attention must be focused on the highest-risk cases.
+
+### Results
+
+The risk scoring pipeline processed:
+
+```text
+15,507 satellite records
+```
+
+Risk tier distribution:
+
+```text
+MEDIUM    12315
+HIGH       2630
+LOW         562
+```
+
+### Key Observation
+
+Several spacecraft associated with the Chinese Space Station system received nearly identical risk scores:
+
+* CSS (WENTIAN)
+* TIANZHOU-10
+* SHENZHOU-23
+
+These spacecraft share nearly identical orbital parameters and therefore received nearly identical risk scores.
+
+This indicates that the scoring framework is responding consistently to similar orbital conditions.
+
+### Output Generated
+
+```text
+data/processed/risk_active_20260531_161558.csv
+```
+
+This file is generated automatically by the pipeline and can be recreated by rerunning the risk scoring script.
+
+### Files Changed
+
+* `src/risk/conjunction_risk_score.py`
+
+### Interpretation
+
+The current system produces a conjunction-risk proxy score rather than a true collision probability.
+
+The score is intended to identify satellites operating under conditions associated with elevated risk, including crowded orbital environments, unusual orbital geometry, stale orbital data, and anomalous behavior.
+
+### Limitation
+
+The current version uses a single orbital snapshot.
+
+A future version could improve accuracy by incorporating historical orbital records, drift features, and time-series analysis.
+
+### Next Step
+
+Build the Streamlit dashboard to expose:
+
+* Object Search
+* Top Risk Satellites
+* Anomaly Table
+* Orbit Band Distribution
+* Risk Tier Distribution
+* LEO Altitude Analysis
+
+through an interactive user interface.
