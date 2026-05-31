@@ -295,3 +295,85 @@ Perform exploratory data analysis (EDA) on the engineered dataset and investigat
 * mean motion distribution
 * eccentricity distribution
 * BSTAR drag characteristics
+
+## May 31, 2026 — Session 5
+
+### Work Completed
+
+* Created the visualization script: `src/visualization/orbit_band_summary.py`
+* Loaded the latest engineered feature dataset from `data/processed/`
+* Generated exploratory data analysis (EDA) visualizations
+* Created an orbit band distribution chart
+* Created a Low Earth Orbit (LEO) altitude histogram
+* Saved generated figures to `reports/figures/`
+* Verified orbit band counts against the feature engineering output
+
+### Visualizations Generated
+
+| Visualization           | Purpose                                                   |
+| ----------------------- | --------------------------------------------------------- |
+| Orbit Band Distribution | Shows the number of satellites in each orbit category     |
+| LEO Altitude Histogram  | Shows altitude distribution of Low Earth Orbit satellites |
+
+### Concept Applied: Exploratory Data Analysis (EDA)
+
+EDA is performed before machine learning to understand the structure and characteristics of the data.
+
+Rather than immediately building anomaly detection models, the engineered features were first visualized to verify that the results were physically reasonable and consistent with expectations.
+
+### Why This Matters
+
+Visualization helps identify:
+
+* unusual distributions
+* data quality problems
+* feature engineering mistakes
+* unexpected patterns
+
+Performing EDA before modeling reduces the risk of building models on incorrect or misunderstood data.
+
+### Results
+
+Orbit band distribution:
+
+```text
+LEO    14703
+GEO      563
+MEO      218
+HEO       23
+```
+
+Generated figures:
+
+```text
+reports/figures/orbit_band_distribution.png
+reports/figures/leo_altitude_histogram.png
+```
+
+### Interpretation
+
+The visualization confirmed that the active satellite population is heavily concentrated in Low Earth Orbit.
+
+Approximately 94.8% of all active tracked objects in the dataset belong to the LEO category.
+
+This observation supports the importance of conjunction-risk analysis in crowded LEO environments.
+
+### Git Record
+
+| Field  | Value                                     |
+| ------ | ----------------------------------------- |
+| Commit | `feat: add orbit band EDA visualizations` |
+| Branch | `main`                                    |
+| Status | Pushed successfully                       |
+
+### Files Changed
+
+* `src/visualization/orbit_band_summary.py`
+* `reports/figures/orbit_band_distribution.png`
+* `reports/figures/leo_altitude_histogram.png`
+
+### Next Step
+
+Develop the anomaly detection pipeline using engineered orbital features.
+
+The first model will use Isolation Forest to identify satellites with unusual orbital characteristics and potential maneuver behavior.
