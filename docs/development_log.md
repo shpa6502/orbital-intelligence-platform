@@ -184,3 +184,114 @@ src/cleaning/clean_tle.py
         ↓
 data/processed/clean_active_20260529_213814.csv
 ```
+## May 31, 2026 — Session 4
+
+### Work Completed
+
+* Created the orbital feature engineering script: `src/features/build_orbital_features.py`
+* Loaded the latest cleaned satellite dataset from `data/processed/`
+* Derived physics-informed orbital features from the GP dataset
+* Calculated orbital period from mean motion
+* Estimated semi-major axis using Kepler-based orbital mechanics
+* Estimated satellite altitude above Earth
+* Classified satellites into orbit bands (LEO, MEO, GEO, HEO)
+* Calculated epoch age in hours
+* Estimated perigee and apogee altitude
+* Saved the engineered feature dataset to `data/processed/`
+* Committed and pushed the feature engineering script to GitHub
+
+### Features Generated
+
+| Feature            | Purpose                           |
+| ------------------ | --------------------------------- |
+| ORBITAL_PERIOD_MIN | Time required for one orbit       |
+| SEMI_MAJOR_AXIS_KM | Estimated average orbital radius  |
+| ALTITUDE_KM        | Estimated altitude above Earth    |
+| ORBIT_BAND         | Orbit classification              |
+| EPOCH_AGE_HOURS    | Data freshness metric             |
+| PERIGEE_KM         | Closest orbital point to Earth    |
+| APOGEE_KM          | Farthest orbital point from Earth |
+
+### Concept Applied: Feature Engineering
+
+Feature engineering transforms raw orbital measurements into more informative variables for downstream analysis.
+
+Instead of using only the original GP fields, additional orbital properties were derived using physics relationships. These features will later support anomaly detection, maneuver identification, and conjunction-risk analysis.
+
+### Why This Matters
+
+Raw orbital elements are useful, but derived features are often easier to interpret and more meaningful for machine learning models.
+
+For example:
+
+* Mean motion becomes orbital period.
+* Mean motion can be converted into an altitude estimate.
+* Altitude can be used to classify orbit bands.
+* Epoch timestamps can be converted into record age.
+
+These engineered features provide more context than the raw measurements alone.
+
+### Problem Encountered
+
+The script failed when calculating epoch age because the `EPOCH` column was loaded from CSV as a string rather than a datetime object.
+
+Initial error:
+
+```text
+TypeError: unsupported operand type(s) for -: 'Timestamp' and 'str'
+```
+
+After converting the column using `pd.to_datetime()`, a second issue appeared because the dataset contained mixed timestamp formats.
+
+### Fix / Decision
+
+The `EPOCH` column was converted using:
+
+```python
+df["EPOCH"] = pd.to_datetime(df["EPOCH"], utc=True, format="mixed")
+```
+
+This successfully handled timestamps with and without microseconds.
+
+### Results
+
+| Metric            | Value  |
+| ----------------- | ------ |
+| Records Processed | 15,507 |
+| LEO Objects       | 14,703 |
+| GEO Objects       | 563    |
+| MEO Objects       | 218    |
+| HEO Objects       | 23     |
+
+Generated output:
+
+```text
+data/processed/features_active_20260530_161611.csv
+```
+
+### Interpretation
+
+Most active tracked objects in the dataset are located in Low Earth Orbit (LEO). This is expected because many modern communication, Earth observation, and research satellites operate in LEO.
+
+### Git Record
+
+| Field  | Value                                  |
+| ------ | -------------------------------------- |
+| Commit | `feat: build orbital physics features` |
+| Hash   | `9784a72`                              |
+| Branch | `main`                                 |
+| Status | Pushed successfully                    |
+
+### Files Changed
+
+* `src/features/build_orbital_features.py`
+
+### Next Step
+
+Perform exploratory data analysis (EDA) on the engineered dataset and investigate:
+
+* orbit band distribution
+* altitude distribution
+* mean motion distribution
+* eccentricity distribution
+* BSTAR drag characteristics
