@@ -452,3 +452,18 @@ The original API response should always remain available.
 A project is reproducible if the same input data and code produce the same output.
 
 This is an important requirement for both scientific analysis and machine learning systems.
+
+### Feature Engineering Result
+
+The first feature engineering run processed 15,507 active objects and classified them into orbit bands:
+
+- LEO: 14,703
+- GEO: 563
+- MEO: 218
+- HEO: 23
+
+This confirms that most active tracked objects in the dataset are concentrated in Low Earth Orbit.
+
+### Datetime Parsing Issue
+
+During feature engineering, the EPOCH column loaded from CSV as text. Some timestamps included microseconds while others did not, so the feature script uses `format="mixed"` when parsing EPOCH with `pd.to_datetime()`.
