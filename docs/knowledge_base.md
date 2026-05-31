@@ -467,3 +467,230 @@ This confirms that most active tracked objects in the dataset are concentrated i
 ### Datetime Parsing Issue
 
 During feature engineering, the EPOCH column loaded from CSV as text. Some timestamps included microseconds while others did not, so the feature script uses `format="mixed"` when parsing EPOCH with `pd.to_datetime()`.
+
+---
+
+# Exploratory Data Analysis (EDA)
+
+## Why EDA Matters
+
+Before building machine learning models, it is important to understand the data.
+
+EDA helps identify:
+
+* unusual distributions
+* data quality problems
+* feature engineering mistakes
+* unexpected patterns
+
+Machine learning should be performed after understanding the data, not before.
+
+---
+
+## Real Data Observation — Orbit Distribution
+
+The first feature engineering run processed:
+
+```text
+15,507 active objects
+```
+
+Orbit band distribution:
+
+```text
+LEO : 14,703
+GEO :    563
+MEO :    218
+HEO :     23
+```
+
+Observation:
+
+Approximately 94.8% of active tracked objects in the dataset are located in Low Earth Orbit (LEO).
+
+This confirms that LEO is by far the most crowded orbital environment.
+
+---
+
+# Isolation Forest
+
+## What Is Isolation Forest?
+
+Isolation Forest is an unsupervised anomaly detection algorithm.
+
+Unlike classification models, it does not require labeled examples of normal and abnormal behavior.
+
+Instead, it identifies observations that appear unusual compared to the rest of the dataset.
+
+---
+
+## Why Isolation Forest Was Selected
+
+The project currently contains:
+
+* one orbital snapshot
+* no maneuver labels
+* no historical drift data
+
+Because labeled maneuver events are unavailable, Isolation Forest was chosen as the first anomaly detection baseline.
+
+---
+
+## Anomaly Score
+
+An anomaly score measures how unusual a satellite appears compared to other satellites.
+
+Important:
+
+A high anomaly score does not prove that a maneuver occurred.
+
+It only indicates that the satellite's orbital characteristics are unusual.
+
+---
+
+## Real Data Observation — Anomaly Detection
+
+The first anomaly detection run processed:
+
+```text
+15,507 satellites
+```
+
+Detected anomalies:
+
+```text
+311 satellites
+```
+
+Anomaly rate:
+
+```text
+2.01%
+```
+
+Most highly ranked anomalies were satellites with:
+
+* unusually high eccentricity
+* very high altitude
+* stale orbital records
+* uncommon orbit geometry
+
+---
+
+# Risk Scoring
+
+## Risk Proxy vs Collision Probability
+
+The project does not calculate true collision probability.
+
+Instead, it produces a conjunction-risk proxy score.
+
+A proxy score is a ranking system that helps prioritize objects for review.
+
+---
+
+## Risk Components
+
+The conjunction-risk score combines:
+
+* orbit crowding
+* eccentricity
+* perigee altitude
+* epoch uncertainty
+* anomaly detection results
+
+Higher scores indicate conditions associated with increased operational risk.
+
+---
+
+## Real Data Observation — Risk Scoring
+
+The first risk scoring run processed:
+
+```text
+15,507 satellites
+```
+
+Risk tier distribution:
+
+```text
+MEDIUM : 12,315
+HIGH   :  2,630
+LOW    :    562
+```
+
+Several spacecraft associated with the Chinese Space Station system received nearly identical risk scores:
+
+* CSS (WENTIAN)
+* TIANZHOU-10
+* SHENZHOU-23
+
+These spacecraft share nearly identical orbital parameters and therefore received nearly identical risk scores.
+
+This observation suggests that the scoring framework responds consistently to similar orbital conditions.
+
+---
+
+## Limitation Of Current Model
+
+The current pipeline uses a single orbital snapshot.
+
+Because historical orbital snapshots are not yet available, the system cannot directly identify long-term orbital drift or estimate future conjunction probability.
+
+Future versions should incorporate historical observations and drift-based features.
+
+---
+
+# Key Lessons Learned
+
+## Feature Engineering Is More Important Than Model Complexity
+
+A well-designed set of orbital features often contributes more value than a sophisticated machine learning model operating on raw orbital elements.
+
+---
+
+## Data Validation Prevents Downstream Errors
+
+Validating orbital parameters before feature engineering reduces the risk of producing physically impossible results.
+
+Examples:
+
+* invalid eccentricity values
+* invalid inclination values
+* malformed timestamps
+* missing orbital measurements
+
+---
+
+## Physics Improves Interpretability
+
+Physics-informed features such as:
+
+* orbital period
+* altitude
+* perigee
+* apogee
+* orbit band
+
+are easier to explain and defend than raw orbital elements alone.
+
+This makes model outputs more interpretable during analysis and presentations.
+
+---
+
+## Reproducible Pipelines Matter
+
+Each stage of the project should be reproducible:
+
+```text
+Data Ingestion
+→ Data Cleaning
+→ Validation
+→ Feature Engineering
+→ EDA
+→ Anomaly Detection
+→ Risk Scoring
+→ Dashboard
+```
+
+A reproducible pipeline allows results to be regenerated consistently from the same input data and code.
