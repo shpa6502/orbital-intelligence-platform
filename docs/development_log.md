@@ -607,3 +607,148 @@ Build the Streamlit dashboard to expose:
 * LEO Altitude Analysis
 
 through an interactive user interface.
+
+## June 17, 2026 — Session 8
+
+### Work Completed
+
+* Created the Streamlit dashboard: `app/streamlit_app.py`
+* Loaded the latest conjunction-risk output from `data/processed/`
+* Built an interactive dashboard around the completed backend pipeline
+* Organized the dashboard into three main pages:
+  * Overview
+  * Risk Ranking
+  * Satellite Search
+* Added dashboard controls for filtering satellite records
+* Added filters for risk tier, orbit band, anomaly status, and altitude range
+* Added summary metrics for total records, filtered records, high-risk objects, and anomaly count
+* Added a 3D orbit environment visualization using Plotly
+* Added orbit band distribution visualization
+* Added risk tier distribution visualization
+* Added Low Earth Orbit altitude analysis
+* Added top-risk satellite ranking table
+* Added anomaly review table
+* Added object search by satellite name or NORAD catalog ID
+* Added a selected satellite profile view
+* Updated Streamlit chart/table display parameters to avoid deprecated `use_container_width=True`
+
+### Dashboard Pages
+
+| Page | Purpose |
+| ---- | ------- |
+| Overview | Summarizes the current orbital environment using record counts, distributions, LEO altitude analysis, and a 3D orbit view |
+| Risk Ranking | Ranks satellites by conjunction-risk proxy score and shows anomaly detection results |
+| Satellite Search | Allows object lookup by name or NORAD catalog ID and displays a detailed satellite profile |
+
+### Dashboard Features
+
+| Feature | Purpose |
+| ------- | ------- |
+| Object Search | Find a satellite using object name or NORAD catalog ID |
+| Top Risk Satellites | Review objects with the highest conjunction-risk proxy scores |
+| Anomaly Table | Inspect satellites flagged by the anomaly detection model |
+| Orbit Band Distribution | Show how active tracked objects are distributed across LEO, MEO, GEO, and HEO |
+| Risk Tier Distribution | Show how satellites are distributed across LOW, MEDIUM, and HIGH risk categories |
+| LEO Altitude Analysis | Analyze altitude patterns in the most crowded orbital region |
+| 3D Orbit Environment View | Provide a visual representation of the orbital environment using altitude and orbital geometry |
+
+### Concept Applied: Interactive Decision-Support Dashboard
+
+An interactive dashboard converts backend analytics into a user-facing decision-support tool.
+
+Instead of only producing CSV files and terminal outputs, the system now allows a user to explore satellite risk results visually. This makes the pipeline easier to understand, demonstrate, and evaluate.
+
+The dashboard is built around the main project story:
+
+> Here is the current state of Earth orbit — which regions are crowded, which satellites are behaving unusually, and which objects carry the highest conjunction-risk proxy score.
+
+### Why This Matters
+
+The previous pipeline stages produced useful outputs, but they were mainly script-based and file-based.
+
+The Streamlit dashboard makes the project more complete because it allows users to:
+
+* search for specific satellites
+* inspect risk scores
+* review anomaly flags
+* compare orbit bands
+* analyze LEO crowding
+* interactively filter the dataset
+* visually understand the risk-scoring output
+
+This moves the project from a data processing pipeline toward an operational analytics prototype.
+
+### Results
+
+The dashboard successfully loads the latest risk scoring output matching:
+
+```text
+data/processed/risk_active_*.csv
+
+The dashboard was tested locally using:
+
+python -m streamlit run app\streamlit_app.py
+
+The local Streamlit app started successfully and opened in the browser at:
+
+http://localhost:8501
+Implementation Details
+
+The dashboard uses:
+
+streamlit for the web interface
+pandas for loading and filtering processed satellite data
+plotly.express for charts
+plotly.graph_objects for the 3D orbit environment view
+automatic latest-file detection from data/processed/
+automatic column detection for robustness
+
+The app uses the real generated risk scoring output rather than sample or fake data.
+
+Files Changed
+app/streamlit_app.py
+docs/development_log.md
+Interpretation
+
+The dashboard completes the first end-to-end version of the project.
+
+The system now supports the full workflow:
+
+CelesTrak GP data ingestion
+→ data cleaning
+→ orbital feature engineering
+→ exploratory visualization
+→ anomaly detection
+→ conjunction-risk proxy scoring
+→ interactive Streamlit dashboard
+
+The current dashboard does not calculate true collision probability. It visualizes and explains a conjunction-risk proxy score created from orbital crowding, anomaly detection, eccentricity, perigee altitude, and epoch uncertainty.
+
+Limitation
+
+The 3D orbit environment view is an approximate visualization based on available orbital features. It is useful for exploration and presentation, but it is not a full orbital propagator.
+
+The current project still uses a single orbital snapshot. Future versions should incorporate historical orbital records to detect drift, maneuver behavior, and changing risk patterns over time.
+
+Git Record
+Field	Value
+Commit	feat: add Streamlit satellite risk dashboard
+Branch	main
+Status	Local commit pending / ready to push
+Next Step
+
+Push the dashboard commit to GitHub.
+
+After that, the next major improvement is deployment, either through:
+
+Streamlit Community Cloud
+Hugging Face Spaces
+
+Future technical improvements could include:
+
+downloadable filtered result tables
+improved 3D orbit rendering
+historical drift features
+time-series maneuver detection
+satellite group filtering such as Starlink, debris, stations, and active payloads
+a project README update with dashboard screenshots
