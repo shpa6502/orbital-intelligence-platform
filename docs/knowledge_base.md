@@ -694,3 +694,23 @@ Data Ingestion
 ```
 
 A reproducible pipeline allows results to be regenerated consistently from the same input data and code.
+
+## Dashboard Design Purpose
+
+The Streamlit dashboard is designed as a decision-support interface for satellite anomaly and conjunction-risk analysis.
+
+The dashboard tells one central story:
+
+> Here is the current state of Earth orbit — which regions are crowded, which satellites are behaving unusually, and which objects carry the highest conjunction-risk proxy score.
+
+The dashboard is organized into three user-facing pages:
+
+| Page | Purpose |
+| ---- | ------- |
+| Overview | Explain the overall orbital environment using distributions, summary metrics, LEO altitude analysis, and a 3D orbit view |
+| Risk Ranking | Prioritize satellites by conjunction-risk proxy score and anomaly status |
+| Satellite Search | Allow detailed inspection of individual satellites by name or NORAD catalog ID |
+
+The dashboard does not calculate true collision probability. It visualizes a proxy risk score created from orbital crowding, eccentricity risk, low-perigee risk, epoch uncertainty, and anomaly contribution.
+
+The purpose of the dashboard is to make the backend pipeline interpretable and usable for exploration, presentation, and future decision-support development.
